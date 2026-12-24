@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# AI381 Part 2 local artifacts and secrets
+.env
+.env.*
+!.env.example
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+mlruns/
+artifacts/
+models/local/
+data/private/
+.kube/
