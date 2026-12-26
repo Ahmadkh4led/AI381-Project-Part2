@@ -8,7 +8,7 @@
   `OLLAMA_BASE_URL=http://ollama:11434/v1` in the same namespace.
 - Initial model: `qwen2.5:3b`. Verify that Ollama has loaded the model
   before testing Agent requests.
-- Proposed Service `agent`: internal port `8080`. Use `GET /health`
+- Proposed Service `agent`: internal port `8001`, targeting container port `8080`. Use `GET /health`
   for the Agent health probe and `POST /chat` for integration testing.
 - Keep the Agent image configurable. Coordinate the image build with
   Ahmad using Agent commit `f86659f` as the current source reference.

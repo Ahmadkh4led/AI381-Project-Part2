@@ -56,5 +56,5 @@ spec:
     app: agent
   ports:
     - name: http
-      port: 8080
+      port: 8001
       targetPort: http
