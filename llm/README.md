@@ -2,9 +2,29 @@
 
 Run from the AI381-Project-Part2 root on sally/llm-serving with Docker Compose v2,
 Linux cgroup v2 and Python 3.10+. The uploaded Lab 6 selector chose qwen2.5:3b on
-the CPU cloud machine. On a laptop, run `python -m llm.choose_model` in a separate
-Lab 6 starter checkout first (it writes that checkout's llm/.env). Keep the CPU
-benchmark separate from GPU results.
+the CPU cloud machine. For a read-only laptop check, extract Lab 6
+separately and open a terminal in the folder containing choose_model.py
+(the starter's llm directory). In Windows PowerShell run:
+
+```powershell
+py -B -c "from choose_model import choose; print(choose())"
+```
+
+This calls the supplied hardware selector without rewriting llm/.env.
+Record mode, model and why. On Windows, a detected NVIDIA GPU with at least
+4 GiB selects qwen3:4b-instruct. Otherwise the selector chooses qwen2.5:3b.
+The CPU benchmark alone cannot establish the automatic laptop selection.
+If the tag differs, coordinate the serving and Agent configuration with the
+team and validate that tag before presenting it.
+
+## Why Ollama
+
+Ollama runs the Lab 6 quantized models on CPU without a hosted inference key.
+Its native chat endpoint reports token counts and load times for our cost
+experiment. Its OpenAI-compatible /v1 interface also let us test Ahmad's
+tool-calling client against the same server. The trade-off is local memory
+use. Keeping 3B loaded increased the largest laptop post-request sample
+from 1.27 to 3.22 GiB while reducing total client wait by 41%.
 
 Compose isolates the Lab 6 2-vCPU, 4-GiB measurement here because this workspace
 has no Minikube or Argo CD installation. This is a local test fixture only.
