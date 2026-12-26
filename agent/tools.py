@@ -5,6 +5,7 @@ from opentelemetry.trace import Status, StatusCode
 from app.part1_client import Part1Client
 from guardrails.student_input import StudentPredictionInput
 from observability.tracing import get_tracer
+from observability.metrics import AGENT_TOOL_CALLS
 
 
 class StudentPredictionTool:
@@ -41,6 +42,11 @@ class StudentPredictionTool:
 
                 span.set_attribute("tool.status", "success")
 
+                AGENT_TOOL_CALLS.labels(
+                    tool=self.name,
+                    status="success",
+                ).inc()
+
                 return {
                     "tool": self.name,
                     "predicted_grade": result["predicted_grade"],
@@ -54,6 +60,11 @@ class StudentPredictionTool:
                     Status(StatusCode.ERROR, "Invalid student data")
                 )
 
+                AGENT_TOOL_CALLS.labels(
+                    tool=self.name,
+                    status="error",
+                ).inc()
+
                 raise ValueError(
                     "Invalid student data. Check required fields and allowed values."
                 ) from exc
@@ -64,4 +75,10 @@ class StudentPredictionTool:
                 span.set_status(
                     Status(StatusCode.ERROR, str(exc))
                 )
+
+                AGENT_TOOL_CALLS.labels(
+                    tool=self.name,
+                    status="error",
+                ).inc()
+
                 raise

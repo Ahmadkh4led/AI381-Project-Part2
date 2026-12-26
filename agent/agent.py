@@ -9,6 +9,7 @@ from opentelemetry.trace import Status, StatusCode
 from agent.tools import StudentPredictionTool
 from app.part1_client import Part1ClientError
 from observability.tracing import get_tracer
+from observability.metrics import AGENT_LLM_TOKENS
 
 load_dotenv()
 
@@ -167,12 +168,18 @@ class StudentAgent:
                                 "llm.tokens.input",
                                 input_tokens,
                             )
+                            AGENT_LLM_TOKENS.labels(
+                                direction="input"
+                            ).inc(input_tokens)
 
                         if output_tokens is not None:
                             span.set_attribute(
                                 "llm.tokens.output",
                                 output_tokens,
                             )
+                            AGENT_LLM_TOKENS.labels(
+                                direction="output"
+                            ).inc(output_tokens)
 
                         if (
                             input_tokens is not None
