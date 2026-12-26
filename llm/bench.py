@@ -9,7 +9,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+BASE = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/").removesuffix("/v1")
 MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
 OTHER = os.getenv("COMPARE_MODEL", "qwen2.5:1.5b")
 TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "180"))
