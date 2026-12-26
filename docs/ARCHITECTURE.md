@@ -1,25 +1,37 @@
-# Architecture (initial contract)
+# AI381 Part 2 – System Architecture
 
-The final diagram must be updated to reflect the implementation actually deployed.
+![AI381 Part 2 architecture](AI381_Part2_Architecture.svg)
 
-## Logical request flow
+## Implemented and locally tested
 
-1. A user sends a natural-language request to the agent service.
-2. Input guardrails validate input length and screen for prompt-injection/PII risks according to the documented policy.
-3. The agent calls the configured Ollama LLM for interpretation and response generation.
-4. When student-performance prediction is needed, the agent calls the **Part 1 FastAPI `/predict` endpoint** using the agreed feature schema.
-5. The agent returns a response and emits traces/metrics for the LLM and tool calls.
-6. Evaluation runs against a versioned golden set in CI. Deployment is promoted through GitOps/Argo CD only after required checks pass.
-7. Grafana displays service golden signals, token usage and drift indicators; an SLO alert is configured and tested.
+- FastAPI Agent exposes `POST /chat` and `GET /health`.
+- The Agent uses Ollama through its OpenAI-compatible API.
+- The Agent can call the Part 1 FastAPI `/predict` service through the `predict_student_grade` tool.
+- Pydantic input validation and error handling are implemented.
+- OpenTelemetry spans cover the Agent request, LLM calls, prediction tool, and Part 1 HTTP request.
+- The local end-to-end Agent → Part 1 prediction flow was tested successfully.
 
-## Contracts to finalize
+## Deployment and observability status
 
-- Part 1 `/predict` input and response schema (must be read from the real Part 1 repository).
-- Agent API request/response schema.
-- Ollama model tag and endpoint.
-- Trace instrumentation and metric names.
-- Golden-set evaluation metric, threshold and regression policy.
-- SLO target, measurement window and alert threshold.
-- Kubernetes namespaces, service names, ports and resource requests/limits.
+The lower section of the diagram represents the target deployment/integration architecture. Kubernetes/Minikube, Argo CD GitOps synchronization, and Grafana/Tempo integration must be treated as in progress until the corresponding deployments and connections are verified in the shared cluster.
 
-Do not treat this document as proof that any component is implemented. Replace this text with the final architecture diagram and verified deployment details.
+## Request flow
+
+1. A user sends a natural-language request to the Agent using `POST /chat`.
+2. The Agent validates the request and orchestrates the LLM interaction.
+3. The Agent communicates with Ollama through its OpenAI-compatible API.
+4. When a grade prediction is needed, the Agent invokes `predict_student_grade`.
+5. The tool sends the student features to the real Part 1 FastAPI `/predict` endpoint.
+6. The Part 1 model returns the prediction; the Agent formats the result for the user.
+7. OpenTelemetry tracing records the Agent, LLM, tool, and Part 1 request spans. Export to Grafana/Tempo remains subject to integration verification.
+
+## Deployment assumptions to verify
+
+- Final Ollama model tag and endpoint.
+- Final Agent and Part 1 container image references.
+- Kubernetes namespace, Service names, and ports.
+- Argo CD Application path and synchronization health.
+- OTLP endpoint and Grafana/Tempo connectivity.
+- Golden-set evaluation gate, SLO, alerting, and drift metrics.
+
+This diagram is a living architecture overview. Update component status only after successful verification; a manifest or placeholder alone does not prove a deployment is running.
