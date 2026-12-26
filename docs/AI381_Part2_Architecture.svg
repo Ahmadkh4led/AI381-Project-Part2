@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#17365d"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#14243a}
+    .title{font-size:34px;font-weight:700;fill:#fff}
+    .section{font-size:24px;font-weight:700}
+    .head{font-size:21px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:14px}
+    .blue{fill:#eaf3ff;stroke:#2b5f9e;stroke-width:3}
+    .green{fill:#e8f7ee;stroke:#27834b;stroke-width:3}
+    .amber{fill:#fff4cf;stroke:#d6a52b;stroke-width:2}
+    .purple{fill:#f0edff;stroke:#7257bd;stroke-width:3}
+    .neutral{fill:#fff;stroke:#64748b;stroke-width:2.5}
+    .arrow{stroke:#17365d;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#426b9a;stroke-width:2.5;stroke-dasharray:10 8;fill:#f8fbff}
+  </style>
+</defs>
+<rect width="1400" height="900" fill="#ffffff"/>
+<rect x="30" y="22" width="1340" height="66" rx="18" fill="#123b70"/>
+<text x="700" y="66" text-anchor="middle" class="title">AI381 – Part 2: LLM and Agent Extension</text>
+
+<rect x="28" y="112" width="1344" height="430" rx="22" fill="#fbfdff" stroke="#2b5f9e" stroke-width="3"/>
+<rect x="48" y="128" width="520" height="48" rx="12" class="blue"/>
+<text x="308" y="160" text-anchor="middle" class="section">Implemented Application Flow – Locally Tested</text>
+
+<rect x="62" y="270" width="145" height="110" rx="16" class="blue"/>
+<text x="134" y="315" text-anchor="middle" class="head">User</text><text x="134" y="343" text-anchor="middle" class="small">Student request</text>
+<path d="M207 325 H300" class="arrow"/><text x="253" y="306" text-anchor="middle" class="small">POST /chat</text>
+
+<rect x="300" y="220" width="330" height="210" rx="18" class="blue"/>
+<text x="465" y="255" text-anchor="middle" class="head">FastAPI Agent</text>
+<rect x="325" y="275" width="280" height="38" rx="9" class="neutral"/><text x="465" y="300" text-anchor="middle" class="body">Input validation / Guardrails</text>
+<rect x="325" y="323" width="280" height="38" rx="9" class="neutral"/><text x="465" y="348" text-anchor="middle" class="body">LLM orchestration</text>
+<rect x="325" y="371" width="280" height="38" rx="9" class="neutral"/><text x="465" y="396" text-anchor="middle" class="body">Tool calling</text>
+
+<rect x="760" y="210" width="225" height="100" rx="16" class="green"/>
+<text x="872" y="250" text-anchor="middle" class="head">Ollama</text><text x="872" y="278" text-anchor="middle" class="body">LLM inference</text>
+<path d="M630 260 H760" class="arrow"/><path d="M760 285 H630" class="arrow"/>
+<text x="695" y="238" text-anchor="middle" class="small">OpenAI-compatible API</text>
+
+<rect x="760" y="360" width="225" height="100" rx="16" class="green"/>
+<text x="872" y="400" text-anchor="middle" class="head">Prediction Tool</text><text x="872" y="428" text-anchor="middle" class="body">predict_student_grade</text>
+<path d="M630 395 H760" class="arrow"/>
+
+<rect x="1080" y="360" width="245" height="100" rx="16" class="green"/>
+<text x="1202" y="400" text-anchor="middle" class="head">Part 1 FastAPI</text><text x="1202" y="428" text-anchor="middle" class="body">/predict API</text>
+<path d="M985 410 H1080" class="arrow"/><text x="1030" y="390" text-anchor="middle" class="small">POST /predict</text>
+<rect x="1080" y="210" width="245" height="95" rx="16" class="green"/>
+<text x="1202" y="248" text-anchor="middle" class="head">ML Prediction Model</text><text x="1202" y="276" text-anchor="middle" class="body">Part 1 model</text>
+<path d="M1202 360 V305" class="arrow"/>
+<path d="M1202 460 V495 H135 V380" class="arrow"/>
+<text x="700" y="520" text-anchor="middle" class="small">Prediction result returns through the Agent to the user</text>
+<rect x="1140" y="128" width="200" height="42" rx="12" class="green"/><text x="1240" y="155" text-anchor="middle" class="small">Locally tested components</text>
+
+<rect x="28" y="568" width="1344" height="300" rx="22" class="dash"/>
+<rect x="48" y="584" width="500" height="48" rx="12" class="blue"/>
+<text x="298" y="616" text-anchor="middle" class="section">Deployment &amp; Observability – In Progress</text>
+
+<rect x="65" y="700" width="205" height="100" rx="14" class="neutral"/>
+<text x="167" y="740" text-anchor="middle" class="head">GitHub</text><text x="167" y="770" text-anchor="middle" class="body">Repository</text>
+<rect x="340" y="700" width="230" height="100" rx="14" fill="#fff0e7" stroke="#d97736" stroke-width="3"/>
+<text x="455" y="740" text-anchor="middle" class="head">Argo CD</text><text x="455" y="770" text-anchor="middle" class="body">GitOps sync</text>
+<path d="M270 750 H340" class="arrow"/>
+
+<rect x="635" y="660" width="430" height="175" rx="18" class="purple"/>
+<text x="850" y="695" text-anchor="middle" class="head">Kubernetes / Minikube</text>
+<rect x="660" y="720" width="115" height="70" rx="10" class="neutral"/><text x="717" y="750" text-anchor="middle" class="body">Agent</text><text x="717" y="773" text-anchor="middle" class="small">Service</text>
+<rect x="790" y="720" width="145" height="70" rx="10" class="neutral"/><text x="862" y="750" text-anchor="middle" class="body">Ollama</text><text x="862" y="773" text-anchor="middle" class="small">Service</text>
+<rect x="950" y="720" width="95" height="70" rx="10" class="neutral"/><text x="997" y="750" text-anchor="middle" class="body">Part 1</text><text x="997" y="773" text-anchor="middle" class="small">Service</text>
+<path d="M570 750 H635" class="arrow"/>
+
+<rect x="1110" y="665" width="230" height="70" rx="12" class="purple"/>
+<text x="1225" y="695" text-anchor="middle" class="head">OpenTelemetry</text><text x="1225" y="718" text-anchor="middle" class="small">Traces &amp; Metrics</text>
+<rect x="1110" y="765" width="230" height="70" rx="12" class="purple"/>
+<text x="1225" y="795" text-anchor="middle" class="head">Grafana / Tempo</text><text x="1225" y="818" text-anchor="middle" class="small">Visualization / tracing</text>
+<path d="M1225 735 V765" class="arrow"/>
+
+<rect x="850" y="848" width="490" height="1" fill="#ffffff"/>
+<text x="700" y="854" text-anchor="middle" class="small">Deployment, Argo CD synchronization and Grafana/Tempo integration require final verification.</text>
+</svg>

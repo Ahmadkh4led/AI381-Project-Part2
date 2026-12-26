@@ -15,6 +15,10 @@ A production-oriented extension of the AI381 Part 1 student-performance predicti
 
 Each member must make their own commits using their own GitHub account for individual video evidence.
 
+## System architecture
+
+See the [AI381 Part 2 architecture diagram](docs/AI381_Part2_Architecture.svg) and the [architecture notes](docs/ARCHITECTURE.md). The diagram distinguishes locally tested application flow from deployment and observability integrations that are still being verified.
+
 ## Repository layout
 
 - `agent/`: agent orchestration, prompts and tools (Ahmad)
