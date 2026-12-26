@@ -46,3 +46,21 @@ class Tests(unittest.TestCase):
         with patch.object(bench, "read_cgroup", return_value=["400000 100000", "34359738368"]):
             with self.assertRaises(SystemExit):
                 bench.verify_limits()
+
+    def test_local_summary(self):
+        from summarize import summarize
+        rows = []
+        for i in range(3):
+            for lang, question, answer in bench.PROMPTS:
+                reply = dict(model="fixture", done=True, done_reason="stop", load_duration=0,
+                             message=dict(role="assistant", content=answer or "Advice"),
+                             eval_count=2, prompt_eval_count=10)
+                rows.append(dict(model="fixture", warm=True, repeat=i, lang=lang, prompt=question,
+                                 reply=reply, seconds=1, peak_rss=1048576, cpu_s=2,
+                                 correct=True if answer else None))
+        result = summarize(rows, 3.6)
+        self.assertEqual(result["exact"], 6)
+        self.assertEqual(result["peak_MiB"], 1)
+        self.assertAlmostEqual(result["usd_1k_output"], .5)
+        with self.assertRaises(ValueError):
+            summarize(rows[:-1], 3.6)

@@ -65,3 +65,40 @@ all three summaries and raw replies before reporting. The named volume survives 
 If the benchmark rejects cpu.max or memory.max, check
 `docker info --format '{{.CgroupDriver}}'`. Use a host enforcing per-container
 cgroup v2 limits. The smoke test remains independent of accounting.
+
+## Verified local API and separate host measurements
+
+On the cloud Linux host, Ollama 0.40.21 returned this subset of the actual
+non-streaming response to the first English prompt in bench.py:
+
+```json
+{"model":"qwen2.5:3b","message":{"role":"assistant","content":"5"},"done":true,"done_reason":"stop","prompt_eval_count":50,"eval_count":2}
+```
+
+The Arabic attendance prompt returned "2". These checks cover direct Ollama
+calls only. For the same request in a shell after exporting the variables above:
+
+```bash
+curl -fsS --max-time "$OLLAMA_TIMEOUT_SECONDS" "$OLLAMA_BASE_URL/api/chat" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"'"$OLLAMA_MODEL"'","messages":[{"role":"user","content":"Reply only with the number of absences remaining if 3 of 8 allowed absences were used."}],"stream":false,"keep_alive":"5m","options":{"temperature":0,"seed":42,"num_predict":96,"num_ctx":4096}}'
+```
+
+For a separate local experiment on a Linux Docker host with host-visible
+Ollama PIDs and cgroup v2, run the following from the repository root.
+The local experiment records actual limits. Keep it separate from the
+strict 2-CPU benchmark. The rate here is an illustrative Lab 6 input.
+
+```bash
+python3 llm/local_measure.py > /tmp/ai381-local.jsonl
+python3 llm/summarize.py /tmp/ai381-local.jsonl --usd-hour 0.216
+```
+
+The sampler reads Linux process accounting for Ollama and its direct children.
+Do not run other clients or CLI probes during measurement. To verify the license
+for each installed tag, run:
+
+```bash
+docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$OLLAMA_MODEL"
+docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$COMPARE_MODEL"
+```
