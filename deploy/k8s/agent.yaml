@@ -6,7 +6,7 @@ metadata:
 data:
   OLLAMA_BASE_URL: "http://ollama:11434/v1"
   OLLAMA_MODEL: "qwen2.5:3b"
-  PART1_API_BASE_URL: "http://part1.example.invalid:8000"
+  PART1_API_BASE_URL: "http://part1-api:8000"
 ---
 apiVersion: apps/v1
 kind: Deployment
