@@ -23,9 +23,11 @@ spec:
       labels:
         app: agent
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: agent
-          image: registry.example.invalid/ai381/agent:pending
+          image: ghcr.io/ahmadkh4led/ai381-agent@sha256:efd31ab4911e25ba37332a9e6a618e5622c7b8562ef097dc70b969b91b9fdfef
           ports:
             - name: http
               containerPort: 8080
