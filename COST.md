@@ -1,56 +1,53 @@
-# FinOps cost report
+# Ollama cost experiment
 
-This report must contain **measured** results from the team's actual environment. Do not invent prices, performance numbers or savings.
+Keeping qwen2.5:3b loaded for five minutes reduced total client wait by **25.1%**
+and measured process CPU time by **8.1%** in this serial workload. The slowest
+request got slower. Keep the model warm during interactive sessions if memory
+permits, then allow eviction. No billing reduction was observed directly.
 
-## Baseline
-- Hardware / runtime environment: TBD
-- LLM and model tag: TBD
-- Measurement date and duration: TBD
-- Workload (requests, input/output tokens): TBD
-- Measurement method and assumptions: TBD
+## Measurements
 
-## Unit costs
-| Metric | Baseline measurement | Optimized measurement | Method |
-|---|---:|---:|---|
-| Cost per request | TBD | TBD | TBD |
-| Cost per 1,000 output tokens | TBD | TBD | TBD |
-| Latency (p50 / p95) | TBD | TBD | TBD |
-| Peak memory / CPU | TBD | TBD | TBD |
+Run started 2026-12-26 09:45:18 UTC according to the cloud machine clock.
+Linux AMD EPYC 9V74, Ollama 0.40.21, Q4_K_M, no GPU. The shared host allowed
+4 CPUs and 32 GiB. Docker's cgroup driver was none. The strict benchmark
+correctly rejected this as a 2-vCPU / 4-GiB run.
 
-## Optimization experiment
-- Optimization selected: TBD
-- Hypothesis: TBD
-- Controlled workload: TBD
-- Before measurement: TBD
-- After measurement: TBD
-- Quality impact: TBD
-- Conclusion and limitations: TBD
+| Metric | 3B unload after each | 3B keep 5 min | 1.5B keep 5 min |
+|---|---:|---:|---:|
+| Requests | 12 | 12 | 12 |
+| Input / output tokens | 621 / 588 | 621 / 588 | 621 / 588 |
+| Client seconds summed | 119.06 | 89.15 | 40.91 |
+| Server load seconds summed | 39.10 | 0.03 | 0.05 |
+| p50 / p95 seconds | 9.73 / 17.72 | 6.28 / 18.56 | 3.08 / 8.13 |
+| Process CPU seconds | 374.38 | 344.22 | 159.22 |
+| Sampled peak RSS MiB | 2474 | 2485 | 1515 |
+| Estimated USD/request | 0.000595 | 0.000446 | 0.000205 |
+| Estimated USD/1,000 output tokens | 0.012149 | 0.009097 | 0.004174 |
 
-Attach commands, logs, spreadsheets or scripts that make the measurements reproducible.
+## Reproduction and interpretation
 
-## Reproduction protocol for Lab 6 CPU sizing
+Run [the local measurement commands](llm/README.md) with no competing clients.
+To audit the committed [capture](llm/local-results.jsonl) from the project root:
 
-Follow [llm/README.md](llm/README.md). For the same 3B model compare unloading
-after each request (keep_alive=0) with a five-minute keep-alive after one warmup.
-Each block repeats four synthetic prompts three times in fixed order. Check that
-load_duration drops and compare answers and done_reason before claiming a gain.
-The 1.5B warm block is a separate model comparison.
+```bash
+python3 llm/summarize.py llm/local-results.jsonl --usd-hour 0.216
+```
 
-Use --usd-hour with a dated, documented combined hourly rate for 2 vCPU and
-4 GiB. Without a verified rate the script omits dollar estimates. Active cost
-is summed client request seconds times hourly rate divided by 3600. Divide by
-request count or multiply by 1000 and divide by summed eval_count. This excludes
-downloads, warmup, idle residency and billing granularity. For an always-on
-allocation, faster responses alone do not reduce the bill.
+The uploaded AI381 Lab 6 starter COST.md quotes about USD 0.216/hour for its
+smaller cloud configuration. Applying this reference rate to measured active
+time illustrates sensitivity only. It is neither a quote for this machine nor
+a measured Azure bill. Multiply summed seconds by 0.216/3600, then divide by
+12 for unit cost or multiply by 1000/588 for cost per thousand output tokens.
+Exclude downloads, warmup and idle time. Always-on charges can remain unchanged.
 
-Record median and nearest-rank p95 with sample size. CPU seconds use container
-cgroup deltas including measurement overhead. max_post_bytes is the largest
-post-request sample including cache, not peak RSS. Collect separate peak data
-for the final report. Do not extrapolate to concurrent production traffic.
+Each block primes disk cache and unloads the model. Warm blocks then issue one
+unmeasured warmup. Four fixed prompts repeat three times in order. Retention
+also allows prefix caching. Fixed order and shared load can affect timing.
+Client timing uses a monotonic clock. Nearest-rank p95 is the maximum here.
+Linux /proc CPU ticks include server and runner work. RSS sums sampled every
+100 ms plus endpoints can miss peaks or double-count shared pages.
 
-### Cloud preflight
-
-Docker reported cgroup driver none. Compose requested 2 CPUs and 4 GiB, but
-inside the container cpu.max was 400000 100000 and memory.max was 34359738368.
-The benchmark rejected these shared counters. Run on a Linux Docker host with
-delegated cgroup v2 limits before reporting costs. No measured savings yet.
+Both 3B blocks scored 6/6 exact arithmetic and truncated all six advice answers.
+Two Arabic replies changed wording. See [quality review](MODEL_SELECTION.md).
+Repeat the strict benchmark on a cgroup-enabled host before projecting Lab 6
+cloud performance. This local study uses concurrency one.

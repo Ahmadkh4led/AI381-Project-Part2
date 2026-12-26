@@ -1,58 +1,51 @@
-# LLM model-selection memo
+# LLM model selection
 
-Compare at least two models actually tested by the team. Keep evidence and test conditions consistent.
+Keep **qwen2.5:3b** for the non-commercial Lab 6 CPU project. The supplied
+choose_model.py selected it on this host with no NVIDIA GPU. It is the course's
+cloud baseline and gave more natural Arabic in two warm replies. The smaller
+model was faster and used less memory. This sample cannot establish general
+superiority. Recheck selection on the team's laptop before deployment.
 
-## Test protocol
-- Hardware/runtime: TBD
-- Exact model tags and quantization: TBD
-- Prompt set and sample count: TBD
-- Arabic evaluation method: TBD
-- Quality rubric/metrics: TBD
-- Latency measurement method: TBD
-- Cost/resource measurement method: TBD
+## Warm comparison
 
-## Comparison
-| Criterion | Model A | Model B | Evidence |
-|---|---|---|---|
-| Quality | TBD | TBD | TBD |
-| Arabic ability | TBD | TBD | TBD |
-| Latency | TBD | TBD | TBD |
-| Cost / resource use | TBD | TBD | TBD |
-| License | TBD | TBD | Official license reference |
-| Data residency | TBD | TBD | Where inference/data processing occurs |
+Ollama 0.40.21, Linux AMD EPYC 9V74, shared 4 CPU quota and 32 GiB ceiling.
+Both models used Q4_K_M, 4096 context, temperature 0, seed 42, a 96-token
+limit and five-minute retention. Each answered the same four synthetic prompts
+three times serially. [Raw responses and digests](llm/local-results.jsonl)
+include a separate unloaded baseline. [Cost calculations](COST.md) use a
+hypothetical common rate.
 
-## Decision
-- Selected model: TBD
-- Rationale: TBD
-- Limitations and risks: TBD
+| Warm metric | qwen2.5:3b | qwen2.5:1.5b |
+|---|---:|---:|
+| Digest prefix | 357c53fb659c | 65ec06548149 |
+| English / Arabic arithmetic exact | 3/3 each | 3/3 each |
+| English advice points | 3/6 | 6/6 |
+| Arabic advice points | 3/6 | 3/6 |
+| Arabic fluency points | 5/6 | 3/6 |
+| Responses cut short | 6/12 | 6/12 |
+| p50 / p95 seconds | 6.28 / 18.56 | 3.08 / 8.13 |
+| CPU seconds / sampled peak MiB | 344.22 / 2485 | 159.22 / 1515 |
+| Estimated USD/request | 0.000446 | 0.000205 |
+| Bundled license | Qwen Research | Apache 2.0 |
 
-Do not fill this memo with assumed scores. Record only tested results and verified licensing/data-residency facts.
+Arithmetic used exact digits after normalizing Arabic numerals. Manual review
+awarded one point per distinct actionable strategy, up to two. The smaller
+model suggested practice and seeking help in English. The larger elaborated
+on practice alone. Both supplied only one distinct Arabic strategy before
+cutoff. Fluency scores cover the visible Arabic text, with 0 for unintelligible,
+1 for understandable with errors and 2 for natural wording. The larger model
+repeated a word in its first reply, then produced two clearer openings.
+The smaller repeated “الخطية والخطية” each time. All advice hit the length
+limit. Test a higher cap or shorter requested format before using for tutoring.
+These are single-reviewer judgments on repeated prompts, without a golden set.
 
-## Lab 6 CPU experiment plan
+## License and privacy
 
-The supplied selector chose `qwen2.5:3b` in this Linux environment without
-an NVIDIA GPU. It also specifies that tag for cloud sizing. This establishes
-the required baseline only. The laptop choice still needs checking there.
-
-Compare against `qwen2.5:1.5b` to test a smaller member of the same family.
-Use the two warm blocks from [the benchmark](llm/README.md), with the same
-4096 context, seed 42, temperature zero, 96-token cap and serial requests.
-Save /api/tags with digests and quantization. For each tag report arithmetic
-exact matches separately from advice quality. Score each advice reply 0–2
-(one point per distinct actionable algebra tip), and Arabic advice fluency
-0–2 (wrong language or unintelligible, understandable with errors, natural).
-Review truncation and language manually. Repeated prompts measure variability,
-not breadth. Coordinate a broader golden set with Hala.
-
-Check the pulled licenses with `ollama show --license TAG` inside the container
-and compare with the upstream [3B](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
-and [1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) terms separately.
-Do not assume family-wide licensing. Inference is configured for local weights
-on the Docker host (a cloud VM here). Pulls contact an external registry.
-Use synthetic inputs only. Keep raw responses on that host.
-
-### Current evidence
-
-Ollama 0.40.21 served /api/version and /api/tags. Both registry manifest
-requests returned Forbidden. Neither tag has been evaluated here. The table
-above remains open pending verified pulls and measurements.
+Verified both bundled licenses with the [documented commands](llm/README.md).
+The [3B research terms](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
+restrict this use to non-commercial research/evaluation. Obtain appropriate
+rights before commercial use. The [1.5B Apache 2.0 terms](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+require preserving relevant notices on redistribution. Both ran inside the
+local Docker service on a cloud VM with cloud inference disabled. Pulls contact
+external servers. Only synthetic examples are published. No student records,
+laptop, cluster, Agent tool calls or region-specific compliance were tested.
