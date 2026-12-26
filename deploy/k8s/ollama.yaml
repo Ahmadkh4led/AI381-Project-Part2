@@ -74,6 +74,8 @@ kind: Service
 metadata:
   name: ollama
   namespace: ai381-part2
+  annotations:
+    ai381.io/gitops-demo: "synced-from-git"
 spec:
   type: ClusterIP
   selector:
