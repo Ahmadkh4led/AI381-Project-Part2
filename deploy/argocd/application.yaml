@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/Ahmadkh4led/AI381-Project-Part2.git
-    targetRevision: zeina/gitops
+    targetRevision: main
     path: deploy/k8s
   destination:
     server: https://kubernetes.default.svc
