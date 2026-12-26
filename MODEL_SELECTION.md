@@ -59,3 +59,18 @@ one short sentence each and raised the ceiling to 192. All six responses
 They used 24–49 tokens. This tests a combined change on two repeated prompts.
 It does not isolate either change or alter the cost baseline. The check lives
 in llm/advice.py and does not change the Agent.
+
+## Laptop confirmation
+
+[Windows Docker Desktop evidence](llm/laptop-results.jsonl) under the checked
+2-CPU / 4-GiB limits confirms the speed trade-off. Warm 1.5B took 107.60 s
+versus 214.54 s for warm 3B over the same 12 serial requests. Median latency
+was 9.20 versus 17.19 s. See [laptop costs and memory](COST.md#windows-laptop-replication-with-docker-desktop).
+
+Each of the three blocks passed all six arithmetic checks, including all three
+Arabic repetitions. Every advice reply reached the historical 96-token cap
+(18 of 18). Arabic advice from 3B covered basics or simplifying equations.
+The smaller model repeated linear-equation wording. Neither reliably completed
+both Arabic tips. Keep the concise follow-up separate from this benchmark.
+Use 3B for the Lab 6 CPU baseline and consider 1.5B for latency-sensitive
+experiments. Two repeated questions per language cannot establish broad quality.

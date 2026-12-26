@@ -51,3 +51,42 @@ Both 3B blocks scored 6/6 exact arithmetic and truncated all six advice answers.
 Two Arabic replies changed wording. See [quality review](MODEL_SELECTION.md).
 Repeat the strict benchmark on a cgroup-enabled host before projecting Lab 6
 cloud performance. This local study uses concurrency one.
+
+## Windows laptop replication with Docker Desktop
+
+The [laptop capture](llm/laptop-results.jsonl) passed the bench.py preflight
+for 2 CPUs and 4 GiB. This is a separate serial run from the shared Linux
+experiment above. Ollama 0.40.21 recorded replies on 2026-12-26 from 13:01:52
+to 13:13:43 UTC. The first timestamp is a response, not the run start.
+
+| Per 12 requests | 3B unload | 3B keep 5 min | 1.5B keep 5 min |
+|---|---:|---:|---:|
+| Input / output tokens | 621 / 588 | 621 / 588 | 621 / 588 |
+| Summed client seconds | 363.61 | 214.54 | 107.60 |
+| Median / p95 seconds | 35.88 / 61.37 | 17.19 / 41.60 | 9.20 / 15.78 |
+| Summed load seconds | 127.46 | 0.03 | 0.02 |
+| CPU seconds | 345.31 | 198.33 | 87.73 |
+| Largest post-request memory sample (GiB) | 1.27 | 3.22 | 3.04 |
+| Estimated USD/request | 0.001818 | 0.001073 | 0.000538 |
+| Estimated USD/1,000 output tokens | 0.037103 | 0.021892 | 0.010980 |
+
+For 3B, retention cut summed client time and modeled active cost by **41.0%**
+and CPU seconds by **42.6%**. Retention and prefix caching can both contribute.
+The largest memory sample increased by 1.95 GiB. The sampler reads cgroup
+memory.current after each request, including cache and potentially after
+eviction. It misses in-flight peaks and differs from the RSS metric above.
+Prefer retention for bursts if memory permits. The same Lab 6 reference
+rate of USD 0.216/hour models active time only. It excludes idle retention,
+and does not measure laptop electricity or an actual cloud charge.
+
+With both tags installed, reproduce from the repository root in PowerShell.
+Use a fresh output path. Python writes UTF-8 directly to avoid shell conversion.
+
+```powershell
+cmd.exe /c "py -X utf8 llm/bench.py --benchmark --rounds 3 --usd-hour 0.216 > laptop-run.jsonl"
+```
+
+The committed capture reverses the original PowerShell CP437 decoding of
+UTF-8 and normalizes line endings. The initial metadata line precedes three
+blocks of 12 replies and one summary each (lines 14, 27 and 40). Use these
+embedded summaries for this format. summarize.py targets local_measure.py.
