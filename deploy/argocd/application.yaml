@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai381-part2
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ahmadkh4led/AI381-Project-Part2.git
+    targetRevision: zeina/gitops
+    path: deploy/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai381-part2
+  syncPolicy:
+    automated:
+      selfHeal: true
