@@ -1,16 +1,104 @@
-# LLM serving workstream (Saly)
+# Ollama CPU development and measurement
 
-Implement and document the chosen local LLM serving path.
+Run from the AI381-Project-Part2 root on sally/llm-serving with Docker Compose v2,
+Linux cgroup v2 and Python 3.10+. The uploaded Lab 6 selector chose qwen2.5:3b on
+the CPU cloud machine. On a laptop, run `python -m llm.choose_model` in a separate
+Lab 6 starter checkout first (it writes that checkout's llm/.env). Keep the CPU
+benchmark separate from GPU results.
 
-## Scope
-- Ollama deployment/configuration (or a justified alternative allowed by the project).
-- At least two candidate models tested under the team's hardware constraints.
-- Model tag, serving endpoint, health check, startup/pull instructions and resource measurements.
-- Evidence for quality, Arabic ability, latency, cost, license and data residency in `../MODEL_SELECTION.md`.
-- One measured before/after cost optimization recorded in `../COST.md`.
+Compose isolates the Lab 6 2-vCPU, 4-GiB measurement here because this workspace
+has no Minikube or Argo CD installation. This is a local test fixture only.
+Zeina owns the preferred cluster deployment. No cluster resource shortfall has
+been established. Do not use a Compose deployment exception without evidence.
 
-## First tasks
-1. Confirm Lab 6 `choose_model.py` output and the laptop hardware constraints.
-2. Test model startup and a representative Arabic/English prompt.
-3. Publish endpoint and request/response contract for the Agent and Deployment workstreams.
-4. Record reproducible resource and latency measurements.
+## Start and check
+
+```bash
+export OLLAMA_BASE_URL=http://localhost:11434
+export OLLAMA_MODEL=qwen2.5:3b
+export COMPARE_MODEL=qwen2.5:1.5b
+export OLLAMA_TIMEOUT_SECONDS=180
+docker compose -f llm/compose.yaml up -d --wait
+curl -fsS "$OLLAMA_BASE_URL/api/version"
+docker compose -f llm/compose.yaml exec -T ollama ollama pull "$OLLAMA_MODEL"
+docker compose -f llm/compose.yaml exec -T ollama ollama pull "$COMPARE_MODEL"
+curl -fsS "$OLLAMA_BASE_URL/api/tags"
+python3 llm/bench.py
+```
+
+The first check tests the server. Confirm both tags before measuring.
+The smoke test prints actual JSON and checks answers in English and Arabic.
+On failure inspect `docker compose -f llm/compose.yaml logs --tail 40 ollama`.
+A registry failure during pull requires outbound HTTPS access. Never commit weights.
+
+## Ahmad's client contract
+
+Use the exported variables above (the Python script reads the process environment).
+Within the same Compose network use http://ollama:11434. In Kubernetes use the
+Service DNS agreed with Zeina. Loopback only reaches the same host or pod.
+Use a 180-second initial timeout for cold CPU calls, then tune from measurements.
+Send POST /api/chat with Content-Type application/json. Example from the host:
+
+```bash
+curl -fsS --max-time "$OLLAMA_TIMEOUT_SECONDS" "$OLLAMA_BASE_URL/api/chat" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"'"$OLLAMA_MODEL"'","messages":[{"role":"user","content":"What is 8 minus 3? Reply with one digit."}],"stream":false,"keep_alive":"5m","options":{"temperature":0,"num_predict":96}}'
+```
+
+Read message.content only on HTTP 200 with done=true and role assistant.
+Expected shape (illustrative only) `{"message":{"role":"assistant","content":"5"},"done":true}`.
+Record prompt_eval_count, eval_count and total_duration (ns) without student data.
+Surface errors, timeouts and missing models as unavailable. Keep Part 1 predictions
+in the existing tool. Do not expose unauthenticated Ollama publicly.
+
+## Reproduce and stop
+
+```bash
+python3 -m unittest discover -s llm -v
+python3 llm/bench.py --benchmark --rounds 3 > /tmp/ai381-results.jsonl
+docker compose -f llm/compose.yaml down
+```
+
+Run the benchmark only against this local instance without other clients. Inspect
+all three summaries and raw replies before reporting. The named volume survives down.
+
+If the benchmark rejects cpu.max or memory.max, check
+`docker info --format '{{.CgroupDriver}}'`. Use a host enforcing per-container
+cgroup v2 limits. The smoke test remains independent of accounting.
+
+## Verified local API and separate host measurements
+
+On the cloud Linux host, Ollama 0.40.21 returned this subset of the actual
+non-streaming response to the first English prompt in bench.py:
+
+```json
+{"model":"qwen2.5:3b","message":{"role":"assistant","content":"5"},"done":true,"done_reason":"stop","prompt_eval_count":50,"eval_count":2}
+```
+
+The Arabic attendance prompt returned "2". These checks cover direct Ollama
+calls only. For the same request in a shell after exporting the variables above:
+
+```bash
+curl -fsS --max-time "$OLLAMA_TIMEOUT_SECONDS" "$OLLAMA_BASE_URL/api/chat" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"'"$OLLAMA_MODEL"'","messages":[{"role":"user","content":"Reply only with the number of absences remaining if 3 of 8 allowed absences were used."}],"stream":false,"keep_alive":"5m","options":{"temperature":0,"seed":42,"num_predict":96,"num_ctx":4096}}'
+```
+
+For a separate local experiment on a Linux Docker host with host-visible
+Ollama PIDs and cgroup v2, run the following from the repository root.
+The local experiment records actual limits. Keep it separate from the
+strict 2-CPU benchmark. The rate here is an illustrative Lab 6 input.
+
+```bash
+python3 llm/local_measure.py > /tmp/ai381-local.jsonl
+python3 llm/summarize.py /tmp/ai381-local.jsonl --usd-hour 0.216
+```
+
+The sampler reads Linux process accounting for Ollama and its direct children.
+Do not run other clients or CLI probes during measurement. To verify the license
+for each installed tag, run:
+
+```bash
+docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$OLLAMA_MODEL"
+docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$COMPARE_MODEL"
+```
