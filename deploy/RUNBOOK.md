@@ -51,15 +51,34 @@ kubectl --context=ai381-part2 -n ai381-part2 exec deployment/ollama -- ollama pu
 - The image check found no sensitive filenames or known credential
   patterns under `/app`. `GPG_KEY` matched the Python base image.
 
-## Recovery and pending integration
+## Part 1 and Agent deployment
+
+Part 1 was applied separately from `deploy/part1-api.yaml` at commit
+`49dda84` on `ahmad/agent`, with the image pinned to
+`sha256:4123432b07765a2bfbf88382654f297ac197103be13424a8a57d8e4efc1416ab`.
+The internal Service address is `http://part1-api:8000`.
+
+The Agent manifest is `deploy/k8s/agent.yaml`. Argo CD applied it from
+`zeina/gitops` at revision `366131a1e922eec8f065244ca0b3c3db760c1179`
+and reported `Synced` and `Healthy`. The Agent Service exposes 8001
+and targets container port 8080. The private images use the
+`ghcr-secret` pull secret in `ai381-part2`, created separately from Git.
+
+## End-to-end verification
+
+- Both the Part 1 and Agent Deployments completed their rollouts.
+- `GET http://part1-api:8000/health` and `GET http://agent:8001/health`
+  returned HTTP 200 from inside the cluster.
+- A direct `POST /predict` with synthetic inputs returned
+  `{"predicted_grade":13.24}`. A `POST /chat` with the same inputs
+  returned HTTP 200 and a prediction of 13.24 in 13.0 seconds.
+  Part 1 logs showed a successful `POST /predict` from the Agent Pod.
+- The first `/chat` attempt hit the 120-second client timeout. Ollama
+  logged a completion that took 2m10s. A retry with a 240-second client
+  timeout succeeded. The application configuration stayed the same.
+
+## Recovery
 
 For a bad GitOps change, revert the specific change on the tracked branch
 and push the revert. Check the new Argo CD revision, sync, and health.
 This rollback procedure has not been exercised.
-
-The Agent manifest is staged in `deploy/agent-draft/agent.yaml` pending
-the team's deployment review. Its Service port is 8001 and targets
-container port 8080. The image reference and `PART1_API_BASE_URL` remain
-configurable. Ahmad is handling GHCR publishing after the registry
-rejected package creation from Zeina's account. Agent deployment and a
-live `/chat` request that calls Part 1 `/predict` remain pending.
