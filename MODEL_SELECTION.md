@@ -49,3 +49,13 @@ require preserving relevant notices on redistribution. Both ran inside the
 local Docker service on a cloud VM with cloud inference disabled. Pulls contact
 external servers. Only synthetic examples are published. No student records,
 laptop, cluster, Agent tool calls or region-specific compliance were tested.
+
+## Follow-up on incomplete advice
+
+The original six warm 3B advice responses all reached 96 tokens. In a separate
+[follow-up](llm/advice-results.jsonl), we requested two numbered lines with
+one short sentence each and raised the ceiling to 192. All six responses
+(three per language) ended with stop and contained two usable suggestions.
+They used 24–49 tokens. This tests a combined change on two repeated prompts.
+It does not isolate either change or alter the cost baseline. The check lives
+in llm/advice.py and does not change the Agent.

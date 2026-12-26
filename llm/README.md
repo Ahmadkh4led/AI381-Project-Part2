@@ -102,3 +102,45 @@ for each installed tag, run:
 docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$OLLAMA_MODEL"
 docker compose -f llm/compose.yaml exec -T ollama ollama show --license "$COMPARE_MODEL"
 ```
+
+## Agent integration and follow-up checks
+
+The native scripts accept the server root or a trailing /v1. Ahmad's
+StudentAgent uses the OpenAI-compatible interface and requires
+`OLLAMA_BASE_URL=http://localhost:11434/v1` for a host process.
+Use the cluster Service hostname instead of localhost across pods.
+The 96-token setting belongs to the historical benchmark, not StudentAgent.
+
+With Ollama running and the 3B tag installed, from this repository root:
+
+```bash
+python3 llm/advice.py
+```
+
+This checks for two numbered lines in the requested script and a normal stop.
+Review relevance manually. For advice, request one short sentence per tip with
+no introduction, allow 192 output tokens, and flag done_reason=length (or
+finish_reason=length on /v1). See [six recorded responses](advice-results.jsonl).
+This recommendation has not been applied to Ahmad's prompt.
+
+For the cross-branch integration test, use Bash with uv and Git. This reads an
+isolated copy of Ahmad's tested revision without switching branches or editing
+his files. The test sends synthetic inputs through StudentAgent, Ollama and
+StudentPredictionTool. Only the Part 1 HTTP transport is mocked. It checks
+one POST to /predict, exact field values and the fixture grade 13.5.
+
+```bash
+set -e
+git fetch origin ahmad/agent
+d=$(mktemp -d)
+git archive f86659f5b3921b3e1d56b8361879b0fa06611cb9 | tar -x -C "$d"
+export UV_CACHE_DIR="$d/uv-cache"
+uv venv "$d/.venv"
+uv pip install --python "$d/.venv/bin/python" -r "$d/requirements.txt"
+(cd "$d" && .venv/bin/python -m pytest -q)
+OLLAMA_MODEL=qwen2.5:3b OLLAMA_BASE_URL=http://localhost:11434/v1 PYTHONPATH="$d" "$d/.venv/bin/python" llm/agent_smoke.py
+```
+
+For the real integration, Ahmad must configure PART1_API_BASE_URL in the
+Agent process and verify the live prediction separately. Never use the mock
+grade as evidence of prediction accuracy.

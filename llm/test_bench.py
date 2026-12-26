@@ -64,3 +64,18 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(result["usd_1k_output"], .5)
         with self.assertRaises(ValueError):
             summarize(rows[:-1], 3.6)
+
+    def test_advice(self):
+        from advice import validate
+        reply = dict(done=True, done_reason="stop",
+                     message=dict(role="assistant", content="١. تدرّب يوميًا.\n٢. ارسم المعادلة."))
+        validate(reply, "ar")
+        with self.assertRaises(ValueError):
+            validate(reply, "en")
+        reply["done_reason"] = "length"
+        with self.assertRaises(ValueError):
+            validate(reply, "ar")
+        reply["done_reason"] = "stop"
+        reply["message"]["content"] = "1. Practice daily."
+        with self.assertRaises(ValueError):
+            validate(reply, "en")
