@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: student-agent
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - ai381-part2
+  selector:
+    matchLabels:
+      app: agent
+  jobLabel: app
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,63 @@
+name: Agent Live Evaluation
+
+on:
+  push:
+    branches: [main, hala/evaluation]
+    paths:
+      - 'agent/**'
+      - 'app/**'
+      - 'guardrails/**'
+      - 'evaluation/**'
+      - 'requirements.txt'
+      - '.github/workflows/live-evaluation.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start Ollama
+        run: |
+          docker run -d --name ollama \
+            -p 127.0.0.1:11434:11434 \
+            ollama/ollama:0.40.21
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:11434/api/tags; then
+              break
+            fi
+            sleep 2
+          done
+
+          docker exec ollama ollama pull qwen2.5:3b
+
+      - name: Run live evaluation gate
+        env:
+          OLLAMA_BASE_URL: http://localhost:11434/v1
+          OLLAMA_MODEL: qwen2.5:3b
+        run: |
+          python -m evaluation.evaluate --mode live \
+            --report evaluation/ci_live_report.json
+
+      - name: Upload live evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-evaluation-report
+          path: evaluation/ci_live_report.json

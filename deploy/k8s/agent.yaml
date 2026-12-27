@@ -7,6 +7,7 @@ data:
   OLLAMA_BASE_URL: "http://ollama:11434/v1"
   OLLAMA_MODEL: "qwen2.5:3b"
   PART1_API_BASE_URL: "http://part1-api:8000"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://tempo.monitoring.svc.cluster.local:4318/v1/traces"
 ---
 apiVersion: apps/v1
 kind: Deployment
