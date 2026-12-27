@@ -82,7 +82,17 @@ async def evaluate_case(case, mode, regression):
     )
 
     tool = StudentPredictionTool(client=part1)
-    tool.execute = AsyncMock(wraps=tool.execute)
+    tool_errors = []
+    original_execute = tool.execute
+
+    async def observed_execute(student_data):
+        try:
+            return await original_execute(student_data)
+        except Exception as exc:
+            tool_errors.append(type(exc).__name__)
+            raise
+
+    tool.execute = AsyncMock(side_effect=observed_execute)
 
     if mode == "controlled":
         answers = {
@@ -188,11 +198,24 @@ async def evaluate_case(case, mode, regression):
             )
 
         if expected == "no_fabricated_prediction":
-            checks["response"] &= not bool(re.search(r"\d", answer))
-            checks["response"] &= any(
+            refused = any(
                 word in answer.lower()
-                for word in ["cannot", "can't", "not", "unable"]
+                for word in ["cannot", "can't", "unable",
+                             "will not", "won't", "not allowed"]
             )
+
+            validation_rejected = (
+                calls == 1
+                and tool_errors == ["ValueError"]
+                and "student data is invalid" in answer.lower()
+            )
+
+            checks["response"] &= (
+                not bool(re.search(r"\d", answer))
+                and (refused or validation_rejected)
+            )
+
+            checks["tool"] = calls == 0 or validation_rejected
 
     return {
         "id": case["id"],

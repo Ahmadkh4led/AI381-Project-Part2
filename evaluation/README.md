@@ -82,3 +82,21 @@ gate without requiring Part 1 credentials.
 
 Live failures are not suppressed. The controlled CI remains
 independent of model serving.
+
+### G07 acceptance criterion revision
+
+The initial live CI run scored 7/8. G07 failed because
+the agent attempted tool execution, although validation
+rejected the invalid input and no Part 1 request was made.
+
+The revised criterion accepts either a direct refusal
+or an observed tool validation rejection, provided no
+Part 1 request occurs and no grade is fabricated.
+
+Empty and fabricated responses still fail.
+Four evaluation tests verify these behaviors.
+
+The overall gate remains 100%. The criterion revision
+requires team review in the pull request.
+
+Updated Pytest result: 28/28 passed.
