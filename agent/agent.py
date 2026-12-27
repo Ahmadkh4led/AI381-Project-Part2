@@ -206,7 +206,16 @@ class StudentAgent:
             )
 
             if not tool_calls:
-                return assistant_message.content or ""
+                content = assistant_message.content
+                if isinstance(content, str) and content.strip():
+                    return content
+
+                # Never return an empty assistant response. This fallback is
+                # deterministic and does not invent or imply a prediction.
+                return (
+                    "I can't provide a response right now. "
+                    "Please rephrase your request or try again."
+                )
 
             messages.append(
                 assistant_message.model_dump(exclude_none=True)
