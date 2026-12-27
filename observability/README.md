@@ -159,3 +159,27 @@ helm repo add grafana https://grafana.github.io/helm-charts
 Internal connectivity and prediction were verified.
 Full end-to-end chat verification remains incomplete.
 The evaluation gate remains unchanged.
+
+### Successful End-to-End Verification
+
+Following the earlier unsuccessful attempts, the local
+Minikube Docker memory limit was increased from 6GB to 10GB.
+
+- Full Agent chat request: HTTP 200.
+- Predicted grade: 13.59.
+- Response time: 117.576553 seconds.
+- Successful tool calls: 2.
+- Failed tool calls: 2 (earlier attempts).
+- Part 1 prediction span duration: approximately 115ms.
+- Real integration trace ID:
+  20e70837ace4eac56e5d873e38902438
+
+All required agent, LLM, tool and Part 1 spans were
+verified in Tempo.
+
+End-to-end integration: PASS.
+
+The memory adjustment was local. No application code,
+model or evaluation threshold was changed.
+
+Part 1 source commit: cf36f28e9c94a5c5c843364c476ff259c0e2df7c
