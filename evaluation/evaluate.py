@@ -93,7 +93,7 @@ async def evaluate_case(case, mode, regression):
         }
 
         if data:
-            reply = "Incorrect prediction: 2" if case["id"] == "G04" else str(grade)
+            reply = str(grade)
 
             if regression and case["id"] == "G04":
                 reply = "Incorrect prediction: 2"
