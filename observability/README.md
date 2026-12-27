@@ -143,3 +143,19 @@ binary, replace kubectl with minikube kubectl --.
 The Helm chart repository must be added first:
 helm repo add grafana https://grafana.github.io/helm-charts
 
+
+## Local Part 1 Integration Verification
+
+- Part 1 was built locally from the original project repository.
+- Kubernetes deployment completed successfully.
+- Health endpoint: HTTP 200.
+- Direct prediction from inside the Agent pod: HTTP 200.
+- Predicted grade: 13.59.
+- Agent tool calls: 1 successful and 2 failed.
+- Full chat requests encountered HTTP 502 and a 300-second timeout.
+- No matching recent Part 1 trace was returned.
+- Minikube memory usage reached approximately 89%.
+
+Internal connectivity and prediction were verified.
+Full end-to-end chat verification remains incomplete.
+The evaluation gate remains unchanged.
