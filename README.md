@@ -38,14 +38,14 @@ See the [AI381 Part 2 architecture diagram](docs/AI381_Part2_Architecture.svg) a
 2. Install the Python version and tools agreed by the team.
 3. Create a virtual environment.
 4. Install dependencies after the team finalizes the dependency set.
-5. Copy `.env.example` to `.env` and set local endpoints.
-6. Follow the component README files as implementation progresses.
+5. Copy `.env.example` to `.env` and set reachable local service endpoints.
+6. Follow the component README files and `deploy/RUNBOOK.md` for deployment and verification.
 
 Never commit secrets, tokens, passwords, local model weights, or real personal data.
 
 ## Configuration
 
-See `.env.example`. In particular, `PART1_API_BASE_URL` must point to the reachable Part 1 FastAPI service. Ollama settings will be finalized after testing the model selected in Lab 6.
+See `.env.example`. In particular, `PART1_API_BASE_URL` must point to the reachable Part 1 FastAPI service. The current Kubernetes Agent ConfigMap points to `http://part1-api:8000` and Ollama at `http://ollama:11434/v1` with model `qwen2.5:3b`.
 
 ## Development workflow
 
@@ -73,4 +73,8 @@ See [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) for ownership, hand-offs and 
 
 ## Current status
 
-This is an initial scaffold, not a completed implementation. A folder, README or placeholder does not mean that a feature is implemented. Update this section as tested components are merged.
+The team implementation has been merged into `main`, including the Agent and Part 1 prediction tool, Ollama serving configuration, Kubernetes/Argo CD manifests, evaluation, CI workflows, guardrails, and observability configuration/documentation.
+
+The GitHub Actions workflows `Agent CI` and `Agent Live Evaluation` passed on the merge commit for the latest evaluation work. The live evaluation recorded 8/8 passing checks at the time of that run.
+
+The Argo CD Application tracks `main` at `deploy/k8s`. A successful GitHub merge or CI run does not by itself prove that the Codespace Minikube cluster is currently deployed and healthy. Recheck Argo CD sync/health, Agent and Ollama pod readiness, live Agent-to-Part-1 prediction, and Grafana/Tempo data using `deploy/RUNBOOK.md` before the final demonstration.
