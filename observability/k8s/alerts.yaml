@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: student-agent-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: student-agent
+      rules:
+        - alert: AgentHighErrorRate
+          expr: |
+            (
+              sum(rate(agent_errors_total{namespace="ai381-part2"}[5m]))
+              /
+              sum(rate(agent_requests_total{namespace="ai381-part2"}[5m]))
+            ) > 0.05
+            and
+            sum(increase(agent_requests_total{namespace="ai381-part2"}[5m])) >= 5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Agent error rate exceeds 5 percent"
+
+        - alert: AgentHighLatency
+          expr: |
+            (
+              sum(rate(agent_request_duration_seconds_bucket{namespace="ai381-part2",le="10.0"}[5m]))
+              /
+              sum(rate(agent_request_duration_seconds_count{namespace="ai381-part2"}[5m]))
+            ) < 0.90
+            and
+            sum(increase(agent_request_duration_seconds_count{namespace="ai381-part2"}[5m])) >= 5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Fewer than 90 percent of requests finish within 10 seconds"
+
+        - alert: AgentUnavailable
+          expr: |
+            absent(up{namespace="ai381-part2",job="agent"})
+            or
+            max(up{namespace="ai381-part2",job="agent"}) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Agent service is unavailable"
