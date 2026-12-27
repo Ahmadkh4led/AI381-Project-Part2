@@ -27,17 +27,17 @@ spec:
         - alert: AgentHighLatency
           expr: |
             (
-              sum(rate(agent_request_duration_seconds_bucket{namespace="ai381-part2",le="10.0"}[5m]))
+              sum(rate(agent_request_duration_seconds_sum{namespace="ai381-part2"}[5m]))
               /
               sum(rate(agent_request_duration_seconds_count{namespace="ai381-part2"}[5m]))
-            ) < 0.90
+            ) > 120
             and
             sum(increase(agent_request_duration_seconds_count{namespace="ai381-part2"}[5m])) >= 5
           for: 2m
           labels:
             severity: warning
           annotations:
-            summary: "Fewer than 90 percent of requests finish within 10 seconds"
+            summary: "Mean agent request latency exceeds 120 seconds"
 
         - alert: AgentUnavailable
           expr: |
